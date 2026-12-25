@@ -221,3 +221,37 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Environment files
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Node and the Vite dashboard
+node_modules/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+coverage/
+
+# Playwright
+test-results/
+playwright-report/
+.playwright-mcp/
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Claude Code's local settings
+.claude/settings.local.json
+
+# Editors and operating systems
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
