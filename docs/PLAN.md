@@ -118,11 +118,11 @@ The queue is in the order of `data/claims.json`, which is claim id order, CLM-10
 
 **Why this split:** the queue and the instructions are simple read-only views that set up the shared pieces: routing, polling, formatting and the brand. The claim page, the most detailed screen, then builds on them.
 
-- [ ] Vitest tests cover the queue's rows, status labels and counts, money formatting ($1,150.00), and the instructions page
-- [ ] A Playwright test finds 25 claims on the queue, follows CLM-1001 to `/claims/CLM-1001`, and finds the instructions page shows the text with no field or button to edit it
-- [ ] In the browser, through the Playwright MCP server with `npm run dev` running, the queue shows the brand's fonts and status colors in both light and dark modes, with rounded panels, no outlines, no border on one edge and no line across the top of the page
-- [ ] A claim decided in the `npm run dev` database is still decided after `npm run e2e` runs
-- [ ] `npm run check:ts` and `npm run e2e` pass, with vitest coverage at 80% or more
+- [x] Vitest tests cover the queue's rows, status labels and counts, money formatting ($1,150.00), and the instructions page
+- [x] A Playwright test finds 25 claims on the queue, follows CLM-1001 to `/claims/CLM-1001`, and finds the instructions page shows the text with no field or button to edit it
+- [x] In the browser, through the Playwright MCP server with `npm run dev` running, the queue shows the brand's fonts and status colors in both light and dark modes, with rounded panels, no outlines, no border on one edge and no line across the top of the page
+- [x] A claim decided in the `npm run dev` database is still decided after `npm run e2e` runs
+- [x] `npm run check:ts` and `npm run e2e` pass, with vitest coverage at 80% or more
 
 ## Phase 5: The claim page
 

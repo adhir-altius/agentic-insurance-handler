@@ -97,7 +97,7 @@ def test_policy_wording(client):
 
 def test_instructions(client):
     text = client.get("/api/instructions").json()["text"]
-    assert text.startswith("# The Claims Agent")
+    assert text.startswith("You are the Claims Agent.")
 
 
 @pytest.mark.parametrize(
