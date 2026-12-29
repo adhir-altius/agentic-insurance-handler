@@ -15,7 +15,7 @@ load_dotenv(override=True)
 BACKEND_URL = "http://localhost:8000"
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 DEFAULT_MODEL = "openai/gpt-6-luna"
-SYSTEM_PROMPT = """You are the Claims Agent for Acme Travel Insurance.
+SYSTEM_PROMPT = """You are the Claims Agent.
 Check that the backend is running, then say hello."""
 
 

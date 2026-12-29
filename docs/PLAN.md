@@ -67,18 +67,18 @@ The queue is in the order of `data/claims.json`, which is claim id order, CLM-10
 
 **Why first:** everything else reads these records. Starting with the reads means the data's shape is settled and tested before anything writes to it.
 
-- [ ] `uv run -m backend.seed` prints `Seeded 25 claims, 50 policies, 49 customers and 3 handlers.` and creates `backend/claims.db`
-- [ ] `GET /api/claims` returns 25 claims, CLM-1001 to CLM-1025 in order, each with its summary, type, amount claimed, date submitted and status `waiting`
-- [ ] `GET /api/claims/CLM-1001` returns the story, 3 items, 4 documents, `amount_claimed` 420.0, status `waiting` and no decision
-- [ ] `GET /api/policies/POL-2001` returns plan `premium`, no add-ons, and a trip to Rome from 2026-06-10 to 2026-06-18
-- [ ] `GET /api/customers/CUS-3001/history` returns Maya Patel and the earlier claim CLM-0412, and has no email, phone, address or date of birth
-- [ ] `GET /api/handlers` returns the three handlers
-- [ ] `GET /api/policy-wording` returns the text of `data/policy_wording.md`, and `GET /api/instructions` returns the text of `backend/instructions.md`
-- [ ] An unknown claim, policy or customer id returns `404`
-- [ ] A pytest test reads the OpenAPI schema and checks that every operation has an `operation_id`, a one-line docstring and no optional inputs
-- [ ] A pytest test checks that the seed reads no file under `data/evals/`, and that the queue's claim ids are exactly those in `data/claims.json`
-- [ ] Deleting `backend/claims.db` and starting the backend recreates it with 25 waiting claims
-- [ ] `npm run check:python` passes with coverage at 80% or more
+- [x] `uv run -m backend.seed` prints `Seeded 25 claims, 50 policies, 49 customers and 3 handlers.` and creates `backend/claims.db`
+- [x] `GET /api/claims` returns 25 claims, CLM-1001 to CLM-1025 in order, each with its summary, type, amount claimed, date submitted and status `waiting`
+- [x] `GET /api/claims/CLM-1001` returns the story, 3 items, 4 documents, `amount_claimed` 420.0, status `waiting` and no decision
+- [x] `GET /api/policies/POL-2001` returns plan `premium`, no add-ons, and a trip to Rome from 2026-06-10 to 2026-06-18
+- [x] `GET /api/customers/CUS-3001/history` returns Maya Patel and the earlier claim CLM-0412, and has no email, phone, address or date of birth
+- [x] `GET /api/handlers` returns the three handlers
+- [x] `GET /api/policy-wording` returns the text of `data/policy_wording.md`, and `GET /api/instructions` returns the text of `backend/instructions.md`
+- [x] An unknown claim, policy or customer id returns `404`
+- [x] A pytest test reads the OpenAPI schema and checks that every operation has an `operation_id`, a one-line docstring and no optional inputs
+- [x] A pytest test checks that the seed reads no file under `data/evals/`, and that the queue's claim ids are exactly those in `data/claims.json`
+- [x] Deleting `backend/claims.db` and starting the backend recreates it with 25 waiting claims
+- [x] `npm run check:python` passes with coverage at 80% or more
 
 ## Phase 2: The claim workflow and the payment rule
 
