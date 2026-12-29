@@ -136,17 +136,17 @@ A to-do has its text and a status: `to_do`, `in_progress`, `done` or `left_for_h
 
 **Why here:** it joins the parts from Phases 1 to 3, so what's left to test is the organizing.
 
-- [ ] A stub run capped at 2 writes its list, works two claims and stores its summary. The other 23 claims stay `waiting`
-- [ ] A third claim asked for in that run is refused with a message that the cap is reached, and it stays `waiting`
-- [ ] Two `work_claim` calls in one step are worked one after the other
-- [ ] In a stub run of three claims where the second fails, the first and third are decided, and the second is tried again and decided
-- [ ] A claim that fails twice is `left_for_handler`, and the run still finishes
-- [ ] A queue agent that stops with a waiting claim within its cap is sent back, works it and then finishes. One that stops at its cap isn't sent back
-- [ ] A queue agent that ignores three reminders ends the run as `failed`, naming the missed claims
-- [ ] When the queue agent's model keeps failing, the run is `failed`, no claim is in progress and the command exits with an error
-- [ ] A test shows that the queue agent's conversation holds one line per claim, with no story, document or section text
-- [ ] CLI tests cover no argument, `--cap 5`, a claim id, a cap of 0 refused, and a cap with a claim id refused
-- [ ] `npm run check` passes
+- [x] A stub run capped at 2 writes its list, works two claims and stores its summary. The other 23 claims stay `waiting`
+- [x] A third claim asked for in that run is refused with a message that the cap is reached, and it stays `waiting`
+- [x] Two `work_claim` calls in one step are worked one after the other
+- [x] In a stub run of three claims where the second fails, the first and third are decided, and the second is tried again and decided
+- [x] A claim that fails twice is `left_for_handler`, and the run still finishes
+- [x] A queue agent that stops with a waiting claim within its cap is sent back, works it and then finishes. One that stops at its cap isn't sent back
+- [x] A queue agent that ignores three reminders ends the run as `failed`, naming the missed claims
+- [x] When the queue agent's model keeps failing, the run is `failed`, no claim is in progress and the command exits with an error
+- [x] A test shows that the queue agent's conversation holds one line per claim, with no story, document or section text
+- [x] CLI tests cover no argument, `--cap 5`, a claim id, a cap of 0 refused, and a cap with a claim id refused
+- [x] `npm run check` passes
 
 ## Phase 5: The dashboard
 

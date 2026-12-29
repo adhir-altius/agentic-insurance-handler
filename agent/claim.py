@@ -52,6 +52,11 @@ def messages(updates: Iterator[dict[str, Any]]) -> Iterator[BaseMessage]:
             yield from (node or {}).get("messages", [])
 
 
+def explain(error: Exception) -> str:
+    """Put an error on one line, cut short if it's long."""
+    return " ".join(f"{type(error).__name__}: {error}".split())[:300]
+
+
 def add_step(claim_id: str, kind: str, content: str) -> None:
     body = {"kind": kind, "content": content}
     fetch("POST", f"/api/claims/{claim_id}/steps", body)
@@ -112,5 +117,5 @@ def work(claim_id: str, thread_id: str, llm: BaseChatModel | None = None) -> Wor
     try:
         run(claim_id, thread_id, llm or model())
     except Exception as error:
-        problem = " ".join(f"{type(error).__name__}: {error}".split())[:300]
+        problem = explain(error)
     return settle(claim_id, problem)

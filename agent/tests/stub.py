@@ -7,10 +7,13 @@ from langchain_core.messages import AIMessage
 class StubModel(GenericFakeChatModel):
     """A chat model that gives scripted replies, or raises scripted errors."""
 
+    seen: list = []
+
     def bind_tools(self, tools, **kwargs):
         return self
 
     def _generate(self, messages, stop=None, run_manager=None, **kwargs):
+        self.seen.append(messages)
         reply = next(self.messages)
         if isinstance(reply, Exception):
             raise reply
@@ -55,6 +58,19 @@ def pay(claim_id, amount):
 def decided(claim_id, payout=420):
     """The replies of a helper that approves a claim and pays it."""
     return [approve(claim_id, payout), pay(claim_id, payout), AIMessage("Approved.")]
+
+
+def work(claim_id):
+    return calls(("work_claim", {"claim_id": claim_id}))
+
+
+def todos(**statuses):
+    """Save a to-do list, given as CLM_1001="done"."""
+    items = [
+        {"content": f"Work {claim_id.replace('_', '-')}", "status": status}
+        for claim_id, status in statuses.items()
+    ]
+    return calls(("write_todos", {"todos": items}))
 
 
 def failing(times=4):

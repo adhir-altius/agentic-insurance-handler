@@ -8,8 +8,9 @@ BACKEND_URL = "http://localhost:8000"
 
 
 def backend() -> httpx.Client:
-    """Return a client for the claims backend."""
-    return httpx.Client(base_url=BACKEND_URL, timeout=30)
+    """Return a client for the claims backend, which rides out a restart."""
+    transport = httpx.HTTPTransport(retries=5)
+    return httpx.Client(base_url=BACKEND_URL, timeout=30, transport=transport)
 
 
 def call(method: str, path: str, body: dict[str, Any] | None = None) -> str:

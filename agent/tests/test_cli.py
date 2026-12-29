@@ -1,7 +1,7 @@
 import pytest
 
 from agent import __main__ as cli
-from agent import claim
+from agent import claim, queue
 from agent.tests.stub import decided, failing, stub
 
 
@@ -55,3 +55,25 @@ def test_a_named_claim_that_isnt_waiting_is_an_error(backend, use, capsys):
         cli.cli(["CLM-1007"])
     assert "Refused: CLM-1007 is decided" in capsys.readouterr().out
     assert current_run(backend)["status"] == "failed"
+
+
+@pytest.mark.parametrize(("argv", "cap"), [([], None), (["--cap", "5"], 5)])
+def test_the_queue_with_and_without_a_cap(monkeypatch, argv, cap):
+    caps = []
+    monkeypatch.setattr(queue, "work_queue", lambda cap: caps.append(cap) or True)
+    cli.cli(argv)
+    assert caps == [cap]
+
+
+def test_a_run_that_fails_exits_with_an_error(monkeypatch):
+    monkeypatch.setattr(queue, "work_queue", lambda _: False)
+    with pytest.raises(SystemExit) as stopped:
+        cli.cli([])
+    assert stopped.value.code == 1
+
+
+@pytest.mark.parametrize("argv", [["--cap", "0"], ["--cap", "5", "CLM-1001"]])
+def test_arguments_that_make_no_sense_are_refused(argv, capsys):
+    with pytest.raises(SystemExit):
+        cli.cli(argv)
+    assert capsys.readouterr().err
