@@ -103,7 +103,22 @@ class Handler(BaseModel):
     can_approve_over_limit: bool
 
 
-class Text(BaseModel):
+class Instructions(BaseModel):
+    queue: str
+    claim: str
+
+
+class SectionTitle(BaseModel):
+    document: str
+    number: int
+    title: str
+    topics: list[str]
+
+
+class Section(BaseModel):
+    document: str
+    number: int
+    title: str
     text: str
 
 

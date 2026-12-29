@@ -9,6 +9,12 @@ const KIND_LABELS: Record<StepKind, string> = {
 
 const LONG = 300;
 
+/** A long result's first line, such as the name of the section the agent read. */
+function firstLine(content: string): string {
+  const [line = ""] = content.split("\n", 1);
+  return line.length <= 120 ? line : `${line.slice(0, 120)}…`;
+}
+
 function StepContent({ step }: Readonly<{ step: Step }>) {
   if (step.kind === "message") return <p>{step.content}</p>;
   if (step.kind === "tool_call" || step.content.length <= LONG) {
@@ -16,7 +22,7 @@ function StepContent({ step }: Readonly<{ step: Step }>) {
   }
   return (
     <details>
-      <summary>{step.content.slice(0, 120)}…</summary>
+      <summary>{firstLine(step.content)}</summary>
       <pre>{step.content}</pre>
     </details>
   );

@@ -103,15 +103,15 @@ A to-do has its text and a status: `to_do`, `in_progress`, `done` or `left_for_h
 
 **Why here:** it changes how claims are decided, and can be checked on one claim before the queue agent exists.
 
-- [ ] `list_sections` returns the wording's 12 sections and the manual's 14, with "Wild animals" listed under the manual's section 7
-- [ ] `read_section` returns the manual's section 9 with its title and full text, and nothing from section 10. An unknown document or section returns `404`
-- [ ] A test joins every section of each document and finds that no text after the introduction is lost
-- [ ] The helper's tools are exactly `get_claim`, `get_policy`, `get_customer_history`, `list_sections`, `read_section`, `record_decision` and `pay_claim`
-- [ ] A stub-model test reads two sections, and both show in the claim's steps by name
-- [ ] A Vitest test finds the section's name on a folded result
-- [ ] The claim instructions name no claim, customer or handler decision, and `grep -rn "evals" agent backend --include=*.py --include=*.md` finds only tests and comments that keep it out
-- [ ] `docs/SPEC.md` says decisions follow the wording and the manual, and the manual is no longer under "Not for now"
-- [ ] `npm run check` passes
+- [x] `list_sections` returns the wording's 12 sections and the manual's 14, with "Wild animals" listed under the manual's section 7
+- [x] `read_section` returns the manual's section 9 with its title and full text, and nothing from section 10. An unknown document or section returns `404`
+- [x] A test joins every section of each document and finds that no text after the introduction is lost
+- [x] The helper's tools are exactly `get_claim`, `get_policy`, `get_customer_history`, `list_sections`, `read_section`, `record_decision` and `pay_claim`
+- [x] A stub-model test reads two sections, and both show in the claim's steps by name
+- [x] A Vitest test finds the section's name on a folded result
+- [x] The claim instructions name no claim, customer or handler decision, and `grep -rn "evals" agent backend --include=*.py --include=*.md` finds only tests and comments that keep it out
+- [x] `docs/SPEC.md` says decisions follow the wording and the manual, and the manual is no longer under "Not for now"
+- [x] `npm run check` passes
 
 ## Phase 3: A claim worker that survives failures
 

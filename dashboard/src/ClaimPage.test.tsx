@@ -104,7 +104,7 @@ it("shows a decided claim's decision, payment and steps", async () => {
   expect(await work.findByText('get_claim(claim_id="CLM-1001")')).toBeDefined();
   expect(work.getByText("Approved under section 3.")).toBeDefined();
   expect(work.getAllByText("Tool call")).toHaveLength(2);
-  const folded = work.getByText(/^# Acme Travel Insurance.*…$/);
+  const folded = work.getByText("Claims manual, section 9. Repeat claims");
   expect(folded.tagName).toBe("SUMMARY");
   expect(work.getByText(/^record_decision\(/).tagName).toBe("PRE");
 });

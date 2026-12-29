@@ -31,7 +31,8 @@ READ_EVERYTHING = calls(
     ("get_claim", {"claim_id": "CLM-1001"}),
     ("get_policy", {"policy_id": "POL-2001"}),
     ("get_customer_history", {"customer_id": "CUS-3001"}),
-    ("get_policy_wording", {}),
+    ("read_section", {"document": "policy_wording", "number": 3}),
+    ("read_section", {"document": "claims_manual", "number": 9}),
 )
 
 
@@ -66,8 +67,8 @@ def test_run_decides_and_pays_a_claim(backend):
     assert claim["paid_amount"] == 420
     steps = backend.get("/api/claims/CLM-1001/steps").json()
     assert [s["kind"] for s in steps] == [
-        *["tool_call"] * 4,
-        *["tool_result"] * 4,
+        *["tool_call"] * 5,
+        *["tool_result"] * 5,
         "tool_call",
         "tool_result",
         "tool_call",
@@ -75,10 +76,11 @@ def test_run_decides_and_pays_a_claim(backend):
         "message",
     ]
     assert steps[0]["content"] == 'get_claim(claim_id="CLM-1001")'
-    assert steps[3]["content"] == "get_policy_wording()"
-    results = [s["content"] for s in steps[4:8]]
+    assert steps[3]["content"] == 'read_section(document="policy_wording", number=3)'
+    results = [s["content"] for s in steps[5:10]]
     assert any('"name":"Maya Patel"' in result for result in results)
-    assert any(r.startswith("# Acme Travel Insurance") for r in results)
+    assert any(r.startswith("Policy wording, section 3. Trip Delay") for r in results)
+    assert any(r.startswith("Claims manual, section 9. Repeat") for r in results)
     assert steps[-2]["content"] == (
         "Done. CLM-1001 is decided, with a payout of 420.0 and 420.0 paid."
     )
@@ -108,21 +110,22 @@ def test_the_agent_cant_pay_over_the_limit_without_a_sign_off(backend):
     )
 
 
-def test_the_agent_has_six_tools_and_none_to_sign_off():
+def test_the_agent_has_seven_tools_and_none_to_sign_off():
     assert [t.name for t in main.TOOLS] == [
         "get_claim",
         "get_policy",
         "get_customer_history",
-        "get_policy_wording",
+        "list_sections",
+        "read_section",
         "record_decision",
         "pay_claim",
     ]
 
 
 def test_the_instructions_come_from_the_backend(monkeypatch, tmp_path):
-    instructions = tmp_path / "instructions.md"
-    instructions.write_text("Decide carefully.", encoding="utf-8")
-    monkeypatch.setattr(backend_main, "INSTRUCTIONS", instructions)
+    for name in ("queue", "claim"):
+        (tmp_path / f"{name}.md").write_text(f"Do the {name}.", encoding="utf-8")
+    monkeypatch.setattr(backend_main, "INSTRUCTIONS", tmp_path)
     given = {}
     real = main.create_agent
 
@@ -132,12 +135,25 @@ def test_the_instructions_come_from_the_backend(monkeypatch, tmp_path):
 
     monkeypatch.setattr(main, "create_agent", spy)
     main.run("CLM-1001", "thread-3", stub(AIMessage(content="Done.")))
-    assert given["system_prompt"] == "Decide carefully."
+    assert given["system_prompt"] == "Do the claim."
 
 
 def test_a_refusal_comes_back_to_the_model_as_text():
     reply = main.pay_claim.invoke({"claim_id": "CLM-1001", "amount": 420})
     assert reply == "Refused: CLM-1001 hasn't been approved, so it can't be paid."
+
+
+def test_list_sections_shows_titles_and_topics():
+    lines = main.list_sections.invoke({}).splitlines()
+    assert "policy_wording 3. Trip Delay" in lines
+    assert any("Interpretation notes" in x and "Wild animals" in x for x in lines)
+
+
+def test_an_unknown_section_is_refused():
+    args = {"document": "claims_manual", "number": 99}
+    assert main.read_section.invoke(args) == (
+        "Refused: There is no section 99 in claims_manual."
+    )
 
 
 def test_a_message_with_text_and_tool_calls_makes_several_steps():

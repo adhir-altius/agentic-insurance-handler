@@ -8,23 +8,23 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 
-from backend import db, runs, seed
+from backend import db, documents, runs, seed
 from backend.models import (
     Claim,
     ClaimSummary,
     CustomerHistory,
     Failure,
     Handler,
+    Instructions,
     NewDecision,
     NewStep,
     Payment,
     Policy,
     SignOff,
     Step,
-    Text,
 )
 
-INSTRUCTIONS = Path(__file__).resolve().parent / "instructions.md"
+INSTRUCTIONS = Path(__file__).resolve().parent / "instructions"
 LABELS = {
     "waiting": "waiting",
     "in_progress": "in progress",
@@ -45,6 +45,7 @@ MAX_FAILURES = 2
 
 app = FastAPI(title="Agentic Insurance Handler", lifespan=lifespan)
 app.include_router(runs.router)
+app.include_router(documents.router)
 
 
 FIND = {
@@ -149,16 +150,13 @@ def list_handlers() -> list[Handler]:
         return [Handler.model_validate(db.unpack(row)) for row in rows]
 
 
-@app.get("/api/policy-wording", operation_id="get_policy_wording")
-def get_policy_wording() -> Text:
-    """Get the policy wording, the contract that decisions follow."""
-    return Text(text=(db.DATA / "policy_wording.md").read_text(encoding="utf-8"))
-
-
 @app.get("/api/instructions", operation_id="get_instructions")
-def get_instructions() -> Text:
-    """Get the Claims Agent's instructions."""
-    return Text(text=INSTRUCTIONS.read_text(encoding="utf-8"))
+def get_instructions() -> Instructions:
+    """Get the agent's instructions for running the queue and for working a claim."""
+    return Instructions(
+        queue=(INSTRUCTIONS / "queue.md").read_text(encoding="utf-8"),
+        claim=(INSTRUCTIONS / "claim.md").read_text(encoding="utf-8"),
+    )
 
 
 @app.post("/api/claims/{claim_id}/start", operation_id="start_claim")

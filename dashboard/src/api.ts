@@ -85,8 +85,9 @@ export interface Step {
   created_at: string;
 }
 
-export interface Text {
-  text: string;
+export interface Instructions {
+  queue: string;
+  claim: string;
 }
 
 async function reply<T>(response: Response): Promise<T> {

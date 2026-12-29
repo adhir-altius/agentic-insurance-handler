@@ -66,9 +66,28 @@ def get_customer_history(customer_id: str) -> str:
 
 
 @tool
-def get_policy_wording() -> str:
-    """Get the policy wording, which every decision follows."""
-    return json.loads(call("GET", "/api/policy-wording"))["text"]
+def list_sections() -> str:
+    """List the sections of the policy wording and the claims manual, with topics."""
+    lines = ["Sections of the policy wording and the claims manual"]
+    for section in json.loads(call("GET", "/api/sections")):
+        topics = f" ({', '.join(section['topics'])})" if section["topics"] else ""
+        lines.append(
+            f"{section['document']} {section['number']}. {section['title']}{topics}"
+        )
+    return "\n".join(lines)
+
+
+@tool
+def read_section(
+    document: Literal["policy_wording", "claims_manual"], number: int
+) -> str:
+    """Read one section of the policy wording or the claims manual by its number."""
+    reply = call("GET", f"/api/documents/{document}/sections/{number}")
+    if reply.startswith("Refused"):
+        return reply
+    section = json.loads(reply)
+    name = document.replace("_", " ").capitalize()
+    return f"{name}, section {number}. {section['title']}\n\n{section['text']}"
 
 
 @tool
@@ -99,7 +118,8 @@ TOOLS = [
     get_claim,
     get_policy,
     get_customer_history,
-    get_policy_wording,
+    list_sections,
+    read_section,
     record_decision,
     pay_claim,
 ]
@@ -151,7 +171,7 @@ def run(claim_id: str, thread_id: str, llm: BaseChatModel | None = None) -> str:
         client.post(f"/api/claims/{claim_id}/start").raise_for_status()
         instructions = client.get("/api/instructions").raise_for_status().json()
         agent = create_agent(
-            llm or model(), tools=TOOLS, system_prompt=instructions["text"]
+            llm or model(), tools=TOOLS, system_prompt=instructions["claim"]
         )
         updates = agent.stream(
             {"messages": [{"role": "user", "content": f"Please decide {claim_id}."}]},

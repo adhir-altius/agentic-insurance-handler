@@ -90,14 +90,11 @@ def test_list_handlers(client):
     ]
 
 
-def test_policy_wording(client):
-    text = (db.DATA / "policy_wording.md").read_text(encoding="utf-8")
-    assert client.get("/api/policy-wording").json() == {"text": text}
-
-
 def test_instructions(client):
-    text = client.get("/api/instructions").json()["text"]
-    assert text.startswith("You are the Claims Agent.")
+    instructions = client.get("/api/instructions").json()
+    assert set(instructions) == {"queue", "claim"}
+    assert "claims queue" in instructions["queue"]
+    assert "You're given one claim." in instructions["claim"]
 
 
 @pytest.mark.parametrize(

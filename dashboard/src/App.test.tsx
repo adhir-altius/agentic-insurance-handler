@@ -29,7 +29,9 @@ it("shows the queue at the root, with links to each page", async () => {
 });
 
 it("shows the instructions at /instructions", async () => {
-  stubApi({ "GET /api/instructions": { text: "Decide carefully." } });
+  stubApi({
+    "GET /api/instructions": { queue: "Plan.", claim: "Decide carefully." },
+  });
   renderAt("/instructions");
   expect(await screen.findByText("Decide carefully.")).toBeDefined();
 });

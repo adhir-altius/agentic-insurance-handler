@@ -133,7 +133,7 @@ export const STEPS: Step[] = [
   {
     step_id: 2,
     kind: "tool_result",
-    content: `# Acme Travel Insurance: Policy Wording\n${"Wording. ".repeat(80)}`,
+    content: `Claims manual, section 9. Repeat claims\n\n${"Check. ".repeat(80)}`,
     created_at: "2026-12-24T10:00:01+00:00",
   },
   {
