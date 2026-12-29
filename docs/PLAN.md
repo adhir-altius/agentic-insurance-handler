@@ -153,13 +153,13 @@ The page polls every second, so steps appear as the agent works.
 
 **Why:** the stub-model tests prove the plumbing works, and only a real run shows that the instructions and tools lead a model to sound decisions. It's also the check that the spec's needs are all met.
 
-- [ ] After `npm run seed` and with `npm run dev` running, `uv run -m agent` works all 25 claims and prints a line for each
-- [ ] Every claim ends `decided` or `waiting_for_sign_off`. Any claim left `in_progress` is traced through its steps, and the cause is fixed in the instructions or the tools
-- [ ] Through the API: every decision has a reason of two or three sentences and a policy section, no claim with a payout over $1,000 is paid without a sign-off, and every claim approved for $1,000 or less is paid
-- [ ] In the browser, through the Playwright MCP server, while `uv run -m agent CLM-1001` runs after a fresh seed, the queue shows CLM-1001 in progress and its claim page shows steps arriving
-- [ ] Each point under "The pilot", "What the team needs to see" and "Rules" in `docs/SPEC.md` is checked against the build
-- [ ] `docs/STATUS.md` says what's built and gives the commands: `npm run dev`, `npm run seed` (or `uv run -m backend.seed`), `uv run -m agent`, `uv run -m agent CLM-1001` and `npm run check`
-- [ ] `npm run check` passes in full
+- [x] After `npm run seed` and with `npm run dev` running, `uv run -m agent` works all 25 claims and prints a line for each
+- [x] Every claim ends `decided` or `waiting_for_sign_off`. Any claim left `in_progress` is traced through its steps, and the cause is fixed in the instructions or the tools
+- [x] Through the API: every decision has a reason of two or three sentences and a policy section, no claim with a payout over $1,000 is paid without a sign-off, and every claim approved for $1,000 or less is paid
+- [x] In the browser, through the Playwright MCP server, while `uv run -m agent CLM-1001` runs after a fresh seed, the queue shows CLM-1001 in progress and its claim page shows steps arriving
+- [x] Each point under "The pilot", "What the team needs to see" and "Rules" in `docs/SPEC.md` is checked against the build
+- [x] `docs/STATUS.md` says what's built and gives the commands: `npm run dev`, `npm run seed` (or `uv run -m backend.seed`), `uv run -m agent`, `uv run -m agent CLM-1001` and `npm run check`
+- [x] `npm run check` passes in full
 
 ## Before implementing
 

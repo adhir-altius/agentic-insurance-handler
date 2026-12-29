@@ -38,6 +38,8 @@ If `docs/PLAN.md` exists, read it too: it's the plan for the pilot. Plans for la
 
 - `uv sync` and `npm install`: install everything
 - `npm run dev`: start the backend and the dashboard
+- `npm run seed`: reset the database to the records in `data/`
+- `uv run -m agent`, or `uv run -m agent CLM-1001`: work the queue, or one claim, with the backend running
 - `npm run check`: run every check
 - `npm run format`: format the code
 

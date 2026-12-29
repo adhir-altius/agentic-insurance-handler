@@ -6,7 +6,7 @@ The insurer, Acme Travel Insurance, is fictional, and all the data is invented.
 
 ## Status
 
-The repo is a working skeleton: a backend, a dashboard and an agent that talk to each other, with every check in place. The claims features in [docs/SPEC.md](docs/SPEC.md) are still to be built. [docs/STATUS.md](docs/STATUS.md) says what exists today.
+The pilot is built: the backend, the dashboard and the Claims Agent. [docs/STATUS.md](docs/STATUS.md) describes it in full.
 
 ## How it's built
 
@@ -35,6 +35,9 @@ cp .env.example .env
 | Command | What it does |
 |---|---|
 | `npm run dev` | Starts the backend on port 8000 and the dashboard on port 5173 |
+| `npm run seed` | Resets the database to the records in `data/` |
+| `uv run -m agent` | Works every waiting claim, with the backend running |
+| `uv run -m agent CLM-1001` | Works one claim |
 | `npm run check` | Runs every lint, type, unit and end-to-end check |
 | `npm run format` | Formats the Python and TypeScript |
 

@@ -1,18 +1,26 @@
 # Status
 
-The pilot is being built from `docs/PLAN.md`. Phases 1 to 5 of 6 are done.
+The pilot from `docs/SPEC.md` is built, as planned in `docs/PLAN.md`.
 
 ## What's built
 
-- `backend/`: FastAPI on SQLite. The database is `backend/claims.db`, loaded from `data/` (never `data/evals/`). Read operations for the claims queue, a claim, a policy, a customer's claim history, the handlers, the policy wording and the agent's instructions, which are in `backend/instructions.md`. The claim workflow: start a claim, record the agent's steps, record a decision, pay, and sign off.
-- The payment rule: a payment must be the approved payout, is made once, and a payout over the limit in `data/company.json` ($1,000.00) is refused until a handler signs off. A sign-off releases the payment.
-- `agent/`: the Claims Agent, LangChain's `create_agent` on OpenRouter (`openai/gpt-6-luna` with low reasoning effort, or `MODEL_NAME`). `run(claim_id, thread_id)` starts the claim, takes its instructions from the backend and posts each tool call, result and message to the backend as a step. Six tools, each one API operation: `get_claim`, `get_policy`, `get_customer_history`, `get_policy_wording`, `record_decision` and `pay_claim`. It has no sign-off tool.
-- `dashboard/`: React with `react-router`, in Acme's brand with light and dark modes. The queue (`/`) shows the count of claims in each status and every claim with its status, decision and payout, refreshed every 2 seconds. The instructions page (`/instructions`) shows the agent's instructions, read only. A claim page (`/claims/CLM-1001`) shows the claim in full (story, items and documents), the policy, the customer's earlier claims, the decision with its reason, policy section and payment, and the agent's steps as they arrive, refreshed every second. A claim waiting for sign-off has a control to pick a handler and "Sign off and pay".
-- `e2e/`: Playwright tests of the queue, the instructions and the claim page, including a sign-off. They run on their own servers (backend on port 8001, dashboard on port 5174) with a fresh database in the system's temp folder, so they never touch the database behind `npm run dev`.
+- `backend/`: FastAPI on SQLite. The database is `backend/claims.db`, loaded from `data/` (never `data/evals/` or `data/security/`). It holds the claims, policies, customers and handlers, and the agent's steps. The policy wording and the payout limit are read from `data/policy_wording.md` and `data/company.json`. The agent's instructions are in `backend/instructions.md`.
+- The API: the queue, a claim, a policy, a customer's claim history (with no contact details), the handlers, the policy wording and the instructions; then start a claim, record and list its steps, record a decision, pay, and sign off. Every operation has an `operation_id`, a one-line docstring and no optional inputs.
+- The payment rule, enforced by the backend: a claim is paid only once it's approved, only the approved payout, and only once. A payout over the limit in `data/company.json` ($1,000.00) is refused until a handler signs off, and the sign-off releases the payment.
+- `agent/`: the Claims Agent, LangChain's `create_agent` on OpenRouter (`openai/gpt-6-luna` with low reasoning effort, or `MODEL_NAME`). `run(claim_id, thread_id)` starts the claim, takes its instructions from the backend and posts each tool call, result and message to the backend as a step. It has six tools, each one API operation: `get_claim`, `get_policy`, `get_customer_history`, `get_policy_wording`, `record_decision` and `pay_claim`. It has no tool to sign off, and when a payment is refused, the refusal comes back to the model as text.
+- `dashboard/`: React with `react-router`, in Acme's brand, with light and dark modes.
+  - The queue (`/`) shows how many claims are in each status, and every claim with its status, decision and payout. It refreshes every 2 seconds.
+  - A claim (`/claims/CLM-1001`) shows the claim in full (story, items and documents), the policy, the customer's earlier claims, and the decision with its reason, policy section and payment. It also shows the agent's steps as they arrive, refreshing every second. A claim waiting for sign-off has a control to pick a handler and "Sign off and pay".
+  - The instructions page (`/instructions`) shows the agent's instructions, read only.
+- `e2e/`: Playwright tests of the queue, the instructions and the claim page, including a sign-off. They run on their own servers (the backend on port 8001, the dashboard on port 5174) with a fresh database in the system's temp folder, so they never touch the database behind `npm run dev`.
 
 ## How to run it
 
-- `npm run dev` starts the backend on port 8000 and the dashboard on port 5173. The backend creates and seeds the database if it's missing.
+- `npm run dev` starts the backend on port 8000 and the dashboard at http://localhost:5173. The backend creates and seeds the database if it's missing.
 - `npm run seed`, or `uv run -m backend.seed`, resets the database to the records in `data/`.
 - `uv run -m agent` works every waiting claim in queue order, and `uv run -m agent CLM-1001` works one claim. The backend must be running. Each claim prints a line such as `CLM-1001  approve  $420.00  decided`.
-- `npm run check` runs every check.
+- `npm run check` runs every check: ruff, pyright and pytest; Prettier, ESLint, tsc and vitest; and Playwright.
+
+## Not built yet
+
+What the spec leaves out of the pilot: the claims manual, sign-in, real payments and messages to customers. Nothing yet scores the agent against the handlers' decisions in `data/evals/`.
