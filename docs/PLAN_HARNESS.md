@@ -166,12 +166,12 @@ A to-do has its text and a status: `to_do`, `in_progress`, `done` or `left_for_h
 
 **Why:** stub models prove the plumbing. Only a real run shows whether the instructions lead the model to plan, look things up and finish.
 
-- [ ] After `npm run seed` and with `npm run dev` running, `uv run -m agent --cap 5` works five claims without help, prints five lines and a summary, and leaves 20 claims `waiting`
-- [ ] In the browser, through the Playwright MCP server, during that run, the to-do list fills in and is ticked off, and a claim's page shows its steps arriving
-- [ ] No claim is left in progress. Each decision has a reason of two or three sentences and a section, and each claim's steps name the sections it read
-- [ ] No payout over $1,000 is paid without a sign-off, and every approval of $1,000 or less is paid once
-- [ ] The final to-do list agrees with where each of the five claims ended up
-- [ ] Stopping a capped run partway with Ctrl+C and starting another returns the interrupted claim to the queue, and the new run finishes
-- [ ] Each point in `docs/HARNESS.md` is checked against the build
-- [ ] `docs/SPEC.md`, `docs/TECH_STACK.md` and `docs/STATUS.md` describe the product as it now is, with the new commands
-- [ ] `npm run check` passes in full, and the results are reported
+- [x] After `npm run seed` and with `npm run dev` running, `uv run -m agent --cap 5` works five claims without help, prints five lines and a summary, and leaves 20 claims `waiting`
+- [x] In the browser, through the Playwright MCP server, during that run, the to-do list fills in and is ticked off, and a claim's page shows its steps arriving
+- [x] No claim is left in progress. Each decision has a reason of two or three sentences and a section, and each claim's steps name the sections it read
+- [x] No payout over $1,000 is paid without a sign-off, and every approval of $1,000 or less is paid once
+- [x] The final to-do list agrees with where each of the five claims ended up
+- [x] Killing a capped run partway and starting another returns the interrupted claim to the queue, and the new run finishes. (Ctrl+C is gentler than planned: the claim in hand is finished first)
+- [x] Each point in `docs/HARNESS.md` is checked against the build
+- [x] `docs/SPEC.md`, `docs/TECH_STACK.md` and `docs/STATUS.md` describe the product as it now is, with the new commands
+- [x] `npm run check` passes in full, and the results are reported

@@ -13,15 +13,18 @@ We want an AI agent, the Claims Agent, to work the queue the way a handler does.
 - read the claim, the customer's policy and claim history, and the sections of the policy wording and the claims manual that apply
 - approve, decline or refer the claim
 - work out the payout when it approves
-- explain the decision in two or three sentences, along with the relevant section of the policy
+- explain the decision in two or three sentences, along with the relevant section of the policy wording or the claims manual
+
+The agent organizes its own work: one run works the whole queue, or up to a set number of claims, in an order the agent chooses. A claim that fails before it is decided is tried once more, then left for a handler.
 
 Our goal is to handle claims straight through, as accurately as our handlers do.
 
 ## What the team needs to see
 
-- The queue, with where each claim stands: waiting, in progress, waiting for sign-off or decided.
+- The queue, with where each claim stands: waiting, in progress, waiting for sign-off, left for a handler or decided.
+- The agent's to-do list for the current run, and its summary at the end.
 - Each claim in full, with the agent's decision and its reasons.
-- What the agent is doing on a claim while it works, step by step.
+- What the agent is doing on a claim while it works, step by step, including the sections it read.
 - The agent's instructions, read only.
 
 ## Rules

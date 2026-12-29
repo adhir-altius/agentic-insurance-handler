@@ -2,12 +2,12 @@
 
 The pilot from `docs/SPEC.md` is built, as planned in `docs/PLAN.md`.
 
-The harness from `docs/HARNESS.md` is being built, as planned in `docs/PLAN_HARNESS.md`.
+The harness from `docs/HARNESS.md` is built, as planned in `docs/PLAN_HARNESS.md`.
 
 ## What's built
 
 - `backend/`: FastAPI on SQLite. The database is `backend/claims.db`, loaded from `data/` (never `data/evals/` or `data/security/`). It holds the claims, policies, customers and handlers, and the agent's steps. The policy wording and the claims manual are read from `data/` and served by section (`backend/documents.py`), and the payout limit from `data/company.json`. The agent's instructions are in `backend/instructions/`: `queue.md` for running the queue and `claim.md` for working a claim.
-- The API: the queue, a claim, a policy, a customer's claim history (with no contact details), the handlers, the sections of the two documents and the instructions; then start a claim, record and list its steps, record a decision, pay, and sign off. Every operation has an `operation_id`, a one-line docstring and no optional inputs.
+- The API: the queue, a claim, a policy, a customer's claim history (with no contact details), the handlers, the sections of the two documents and the instructions; then start a claim, record and list its steps, record a decision, pay, sign off, and record a failure; and start a run, get the latest one, save its to-do list and finish it. Every operation has an `operation_id`, a one-line docstring and no optional inputs.
 - The payment rule, enforced by the backend: a claim is paid only once it's approved, only the approved payout, and only once. A payout over the limit in `data/company.json` ($1,000.00) is refused until a handler signs off, and the sign-off releases the payment.
 - Runs, in `backend/runs.py`: a run of the queue has a cap, a to-do list, a status and a summary. One runs at a time: starting a run stops an unfinished one and puts its claim in progress back in the queue. A claim that fails goes back to waiting the first time and is left for a handler the second. Changes take SQLite's write lock first, so no claim is decided or paid twice.
 - `agent/`: the Claims Agent, LangChain's `create_agent` on OpenRouter (`deepseek/deepseek-v4.1-flash` with low reasoning effort, or `MODEL_NAME`).
@@ -24,7 +24,7 @@ The harness from `docs/HARNESS.md` is being built, as planned in `docs/PLAN_HARN
 
 - `npm run dev` starts the backend on port 8000 and the dashboard at http://localhost:5173. The backend creates and seeds the database if it's missing.
 - `npm run seed`, or `uv run -m backend.seed`, resets the database to the records in `data/`.
-- `uv run -m agent` works every waiting claim in one run, `uv run -m agent --cap 5` works at most five and leaves the rest waiting, and `uv run -m agent CLM-1001` works one claim. The backend must be running. Each claim prints a line such as `CLM-1001  approve  $420.00  decided`, and a run ends with its summary. Run one at a time: a new run stops an unfinished one.
+- `uv run -m agent` works every waiting claim in one run, `uv run -m agent --cap 5` works at most five and leaves the rest waiting, and `uv run -m agent CLM-1001` works one claim. The backend must be running. Each claim prints a line such as `CLM-1001  approve  $420.00  decided`, and a run ends with its summary. Run one at a time: a new run stops an unfinished one. Ctrl+C stops a queue run once the claim in hand is finished, and a claim cut off by a killed run goes back to waiting when the next run starts.
 - `npm run check` runs every check: ruff, pyright and pytest; Prettier, ESLint, tsc and vitest; and Playwright.
 
 ## Not built yet

@@ -1,12 +1,12 @@
 # Agentic Insurance Handler
 
-A demo of an AI agent that works a travel insurer's claims queue. The agent reads each claim, checks it against the policy and the policy wording, and approves, declines or refers it with a payout and a reason. Claims handlers follow its work on a dashboard and sign off payouts over $1,000.
+A demo of an AI agent that works a travel insurer's claims queue. The agent reads each claim, checks it against the policy, the policy wording and the claims manual, and approves, declines or refers it with a payout and a reason. Claims handlers follow its work on a dashboard and sign off payouts over $1,000.
 
 The insurer, Acme Travel Insurance, is fictional, and all the data is invented.
 
 ## Status
 
-The pilot is built: the backend, the dashboard and the Claims Agent. [docs/STATUS.md](docs/STATUS.md) describes it in full.
+The pilot and the harness are built: the backend, the dashboard, and a Claims Agent that organizes its own work through the queue. [docs/STATUS.md](docs/STATUS.md) describes it in full.
 
 ## How it's built
 
@@ -37,6 +37,7 @@ cp .env.example .env
 | `npm run dev` | Starts the backend on port 8000 and the dashboard on port 5173 |
 | `npm run seed` | Resets the database to the records in `data/` |
 | `uv run -m agent` | Works every waiting claim, with the backend running |
+| `uv run -m agent --cap 5` | Works at most five claims |
 | `uv run -m agent CLM-1001` | Works one claim |
 | `npm run check` | Runs every lint, type, unit and end-to-end check |
 | `npm run format` | Formats the Python and TypeScript |
