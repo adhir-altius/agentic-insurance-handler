@@ -1,12 +1,12 @@
 # Status
 
-The pilot is being built from `docs/PLAN.md`. Phases 1 and 2 of 6 are done.
+The pilot is being built from `docs/PLAN.md`. Phases 1 to 3 of 6 are done.
 
 ## What's built
 
 - `backend/`: FastAPI on SQLite. The database is `backend/claims.db`, loaded from `data/` (never `data/evals/`). Read operations for the claims queue, a claim, a policy, a customer's claim history, the handlers, the policy wording and the agent's instructions, which are in `backend/instructions.md`. The claim workflow: start a claim, record the agent's steps, record a decision, pay, and sign off.
 - The payment rule: a payment must be the approved payout, is made once, and a payout over the limit in `data/company.json` ($1,000.00) is refused until a handler signs off. A sign-off releases the payment.
-- `agent/`: the skeleton's entry point `run(claim_id, thread_id)`, with one tool that calls the health route.
+- `agent/`: the Claims Agent, LangChain's `create_agent` on OpenRouter (`openai/gpt-6-luna` with low reasoning effort, or `MODEL_NAME`). `run(claim_id, thread_id)` starts the claim, takes its instructions from the backend and posts each tool call, result and message to the backend as a step. Six tools, each one API operation: `get_claim`, `get_policy`, `get_customer_history`, `get_policy_wording`, `record_decision` and `pay_claim`. It has no sign-off tool.
 - `dashboard/`: one page that shows whether the backend is up.
 - `e2e/`: one test of that page.
 
@@ -14,4 +14,5 @@ The pilot is being built from `docs/PLAN.md`. Phases 1 and 2 of 6 are done.
 
 - `npm run dev` starts the backend on port 8000 and the dashboard on port 5173. The backend creates and seeds the database if it's missing.
 - `npm run seed`, or `uv run -m backend.seed`, resets the database to the records in `data/`.
+- `uv run -m agent` works every waiting claim in queue order, and `uv run -m agent CLM-1001` works one claim. The backend must be running. Each claim prints a line such as `CLM-1001  approve  $420.00  decided`.
 - `npm run check` runs every check.

@@ -103,14 +103,14 @@ The queue is in the order of `data/claims.json`, which is claim id order, CLM-10
 
 **Why here:** the agent is a client of the API, so it comes once the API is complete and tested. It's built before the dashboard so the dashboard can be checked against real steps and decisions.
 
-- [ ] A stub-model test works CLM-1001 through the tools: it reads the claim, the policy, the history and the wording, approves $420.00 and pays. The claim ends `decided` and paid, with the tool calls, results and final message recorded as steps
-- [ ] A stub-model test approves a claim for $1,150.00 and then tries to pay. The tool result carries the sign-off message, and the claim ends `waiting_for_sign_off` and unpaid
-- [ ] A test checks that the agent's tools are exactly the six above, with no sign-off tool
-- [ ] A test checks that `run` takes its instructions from `GET /api/instructions`, so changing the backend's file changes what the model is given
-- [ ] CLI tests: with no argument, it runs only the waiting claims, in queue order; with a claim id, it runs that one claim
-- [ ] `grep -rn "data/" agent/` finds nothing, because the agent reads nothing from the data folder directly
-- [ ] With `npm run dev` running, `uv run -m agent CLM-1001` makes real model calls, prints a decision line, and `GET /api/claims/CLM-1001` shows a decision, a reason of two or three sentences and a policy section
-- [ ] `npm run check:python` passes with coverage at 80% or more
+- [x] A stub-model test works CLM-1001 through the tools: it reads the claim, the policy, the history and the wording, approves $420.00 and pays. The claim ends `decided` and paid, with the tool calls, results and final message recorded as steps
+- [x] A stub-model test approves a claim for $1,150.00 and then tries to pay. The tool result carries the sign-off message, and the claim ends `waiting_for_sign_off` and unpaid
+- [x] A test checks that the agent's tools are exactly the six above, with no sign-off tool
+- [x] A test checks that `run` takes its instructions from `GET /api/instructions`, so changing the backend's file changes what the model is given
+- [x] CLI tests: with no argument, it runs only the waiting claims, in queue order; with a claim id, it runs that one claim
+- [x] `grep -rn "data/" agent/` finds nothing, because the agent reads nothing from the data folder directly
+- [x] With `npm run dev` running, `uv run -m agent CLM-1001` makes real model calls, prints a decision line, and `GET /api/claims/CLM-1001` shows a decision, a reason of two or three sentences and a policy section
+- [x] `npm run check:python` passes with coverage at 80% or more
 
 ## Phase 4: The dashboard's queue and instructions
 
