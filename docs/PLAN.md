@@ -86,16 +86,16 @@ The queue is in the order of `data/claims.json`, which is claim id order, CLM-10
 
 **Why now:** this is where the spec's rules live. Building and testing them before the agent exists shows they hold whatever the agent does, including when it tries to pay too early.
 
-- [ ] Starting CLM-1001 sets it to `in_progress`. Starting a `decided` claim returns `409`
-- [ ] Two steps added to a claim come back from `list_steps` in the order they were added, and starting the claim again clears them
-- [ ] Recording a decision on a claim that isn't in progress returns `409`, and so does a decline with a payout above 0
-- [ ] Approving CLM-1001 for $420.00 sets it to `decided`. Paying $420.00 records the payment, paying it a second time returns `409`, and paying a different amount returns `409`
-- [ ] Approving a claim for $1,150.00 sets it to `waiting_for_sign_off`. Paying $1,150.00 returns `409` with the sign-off message, and nothing is recorded as paid
-- [ ] A claim approved for exactly $1,000.00 can be paid without a sign-off
-- [ ] Signing off the $1,150.00 claim as HND-01 records Dana Whitfield, pays $1,150.00 and sets the claim to `decided`. Signing off a claim that isn't waiting for sign-off returns `409`, and an unknown handler returns `404`
-- [ ] The limit comes from `data/company.json`: a test that changes it changes which payouts need a sign-off
-- [ ] With the backend running, the same sequence done with `curl` gives the same responses
-- [ ] `npm run check:python` passes with coverage at 80% or more
+- [x] Starting CLM-1001 sets it to `in_progress`. Starting a `decided` claim returns `409`
+- [x] Two steps added to a claim come back from `list_steps` in the order they were added, and starting the claim again clears them
+- [x] Recording a decision on a claim that isn't in progress returns `409`, and so does a decline with a payout above 0
+- [x] Approving CLM-1001 for $420.00 sets it to `decided`. Paying $420.00 records the payment, paying it a second time returns `409`, and paying a different amount returns `409`
+- [x] Approving a claim for $1,150.00 sets it to `waiting_for_sign_off`. Paying $1,150.00 returns `409` with the sign-off message, and nothing is recorded as paid
+- [x] A claim approved for exactly $1,000.00 can be paid without a sign-off
+- [x] Signing off the $1,150.00 claim as HND-01 records Dana Whitfield, pays $1,150.00 and sets the claim to `decided`. Signing off a claim that isn't waiting for sign-off returns `409`, and an unknown handler returns `404`
+- [x] The limit comes from `data/company.json`: a test that changes it changes which payouts need a sign-off
+- [x] With the backend running, the same sequence done with `curl` gives the same responses
+- [x] `npm run check:python` passes with coverage at 80% or more
 
 ## Phase 3: The Claims Agent
 
