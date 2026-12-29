@@ -18,7 +18,10 @@ If `docs/PLAN.md` exists, read it too: it's the plan for the pilot. Plans for la
 ## How to work
 
 - Treat the documents in `docs/` as the requirements, and build only what they ask for.
-- For a large piece of work, write a plan first and wait for it to be reviewed, as `docs/PROCESS.md` describes. Say what each phase builds and why you chose that approach.
+- Each large piece of work starts from a brief in `docs/`. The pilot's brief is `docs/SPEC.md`; later ones have their own file, `docs/<NAME>.md`.
+- Build it in two steps, with a review in between. First write the plan, as `docs/PROCESS.md` describes: `docs/PLAN.md` for the pilot, `docs/PLAN_<NAME>.md` for later work. Say what each phase builds and why you chose that approach. Then implement the plan once it's approved.
+- Commit the brief, the plan and each phase separately, so the git history shows how the product was built.
+- The pilot's agent runs from the command line: `uv run -m agent` works every waiting claim in queue order, and `uv run -m agent CLM-1001` works one claim. Both go in `docs/STATUS.md` with the other commands.
 - When a change makes a document in `docs/` out of date, update the document in the same change.
 - Never create or delete cloud resources unless asked to.
 

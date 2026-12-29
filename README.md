@@ -8,6 +8,16 @@ The insurer, Acme Travel Insurance, is fictional, and all the data is invented.
 
 The repo is a working skeleton: a backend, a dashboard and an agent that talk to each other, with every check in place. The claims features in [docs/SPEC.md](docs/SPEC.md) are still to be built. [docs/STATUS.md](docs/STATUS.md) says what exists today.
 
+## How it's built
+
+This repo is also a worked example of building a product step by step with a coding agent. Each piece of work goes through the same steps, and each step is a commit:
+
+1. **The brief** says what the business needs. The pilot's is [docs/SPEC.md](docs/SPEC.md).
+2. **The plan** turns the brief into phases, each with success criteria. A person reviews it before any code is written.
+3. **Each phase** adds its code and tests, ticks off its criteria in the plan and updates [docs/STATUS.md](docs/STATUS.md).
+
+Run `git log --oneline --reverse` to see the steps in order, `git show <commit>` to see one, and `git checkout <commit>` to go back to one.
+
 ## Setup
 
 You need [uv](https://docs.astral.sh/uv/) and Node 26.
