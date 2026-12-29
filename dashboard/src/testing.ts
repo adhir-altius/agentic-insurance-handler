@@ -138,6 +138,12 @@ export const STEPS: Step[] = [
   },
   {
     step_id: 3,
+    kind: "tool_call",
+    content: `record_decision(claim_id="CLM-1001", reason="${"Covered. ".repeat(40)}")`,
+    created_at: "2026-12-24T10:00:02+00:00",
+  },
+  {
+    step_id: 4,
     kind: "message",
     content: "Approved under section 3.",
     created_at: "2026-12-24T10:00:02+00:00",

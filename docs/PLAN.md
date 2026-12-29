@@ -140,12 +140,12 @@ The page polls every second, so steps appear as the agent works.
 
 **Why:** this covers three of the four things the team needs to see: each claim in full, the agent's decision and reasons, and what the agent is doing step by step.
 
-- [ ] Vitest tests cover a waiting claim with no decision, a decided claim with its reason, section and payment, a claim waiting for sign-off whose control posts the chosen handler and refreshes the page, and steps with a long result folded away
-- [ ] A Playwright test starts CLM-1001 through the API, adds steps, approves $420.00 and pays. The page shows Decided, Approve, $420.00, Paid, the reason, the section and the steps
-- [ ] A Playwright test approves CLM-1011 for $1,200.00, and the API refuses the payment. The page shows Waiting for sign-off and Not paid. Choosing Dana Whitfield and clicking "Sign off and pay $1,200.00" changes it to Decided, Paid $1,200.00, signed off by Dana Whitfield
-- [ ] A Playwright test adds a step through the API while the page is open, and the step appears without a reload
-- [ ] In the browser, through the Playwright MCP server, a claim page reads well in light and dark modes, and its money, ids and dates are in JetBrains Mono
-- [ ] `npm run check` passes
+- [x] Vitest tests cover a waiting claim with no decision, a decided claim with its reason, section and payment, a claim waiting for sign-off whose control posts the chosen handler and refreshes the page, and steps with a long result folded away
+- [x] A Playwright test starts CLM-1001 through the API, adds steps, approves $420.00 and pays. The page shows Decided, Approve, $420.00, Paid, the reason, the section and the steps
+- [x] A Playwright test approves CLM-1011 for $1,200.00, and the API refuses the payment. The page shows Waiting for sign-off and Not paid. Choosing Dana Whitfield and clicking "Sign off and pay $1,200.00" changes it to Decided, Paid $1,200.00, signed off by Dana Whitfield
+- [x] A Playwright test adds a step through the API while the page is open, and the step appears without a reload
+- [x] In the browser, through the Playwright MCP server, a claim page reads well in light and dark modes, and its money, ids and dates are in JetBrains Mono
+- [x] `npm run check` passes
 
 ## Phase 6: The pilot end to end
 

@@ -223,3 +223,192 @@ tbody tr td:last-child {
   white-space: pre-wrap;
   line-height: 1.65;
 }
+
+h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+h4 {
+  margin: 0 0 0.25rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.claim-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.claim-title h1 {
+  margin: 0;
+}
+
+.claim-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .claim-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1rem;
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.document {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: var(--stripe);
+}
+
+.document p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.payout {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.payment p,
+.sign-off p {
+  margin: 0.25rem 0;
+}
+
+.sign-off {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem;
+  border-radius: 12px;
+  background: var(--stripe);
+}
+
+.sign-off label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+select,
+button {
+  font: inherit;
+  color: var(--ink);
+  border-radius: 10px;
+}
+
+select {
+  padding: 0.45rem 0.6rem;
+  border: none;
+  background: var(--panel);
+}
+
+button {
+  padding: 0.55rem 1rem;
+  border: none;
+  font-weight: 600;
+  color: var(--midnight);
+  background: var(--sea-green);
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+[role="alert"] {
+  color: var(--raspberry);
+}
+
+.history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history li + li {
+  margin-top: 0.75rem;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  padding: 0.6rem 0.9rem;
+  border-radius: 10px;
+  background: var(--stripe);
+}
+
+.step-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+}
+
+.step-kind {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.step p {
+  margin: 0.25rem 0 0;
+}
+
+.step pre {
+  margin: 0.25rem 0 0;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.step-tool_result pre,
+.step summary {
+  color: var(--muted);
+}
+
+.step summary {
+  margin-top: 0.25rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
