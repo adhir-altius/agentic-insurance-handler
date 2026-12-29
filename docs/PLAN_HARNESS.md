@@ -119,16 +119,16 @@ A to-do has its text and a status: `to_do`, `in_progress`, `done` or `left_for_h
 
 **Why before the queue agent:** the queue agent is only as reliable as this step. Building it alone means each kind of failure can be tested by itself.
 
-- [ ] A stub model that fails once and then answers leads to a decided claim with no failure recorded
-- [ ] A tool call that hits a connection error once is retried, and the claim is decided
-- [ ] A stub model that keeps failing returns the claim to `waiting`, and the line says what went wrong
-- [ ] A helper that stops without a decision, and one that passes 40 model calls, are each recorded as a failure
-- [ ] A helper that fails after approving $420.00 but before paying leaves the claim decided and paid once. The same at $1,150.00 leaves it waiting for sign-off and unpaid
-- [ ] A named claim that fails once is tried again and decided. One that fails twice ends `left_for_handler`, and the command exits normally
-- [ ] With `MODEL_NAME` unset, the model is `deepseek/deepseek-v4.1-flash` with low reasoning effort. With it set, that model is used
-- [ ] After reseeding, `uv run -m agent CLM-1001` decides the claim on the real model, and its steps show sections of both documents. This also confirms that the model handles several tool calls in a row through `langchain-openai`, which doesn't send its earlier reasoning back
-- [ ] `docs/TECH_STACK.md` gives the new default model
-- [ ] `npm run check` passes
+- [x] A stub model that fails once and then answers leads to a decided claim with no failure recorded
+- [x] A tool call that hits a connection error once is retried, and the claim is decided
+- [x] A stub model that keeps failing returns the claim to `waiting`, and the line says what went wrong
+- [x] A helper that stops without a decision, and one that passes 40 model calls, are each recorded as a failure
+- [x] A helper that fails after approving $420.00 but before paying leaves the claim decided and paid once. The same at $1,150.00 leaves it waiting for sign-off and unpaid
+- [x] A named claim that fails once is tried again and decided. One that fails twice ends `left_for_handler`, and the command exits normally
+- [x] With `MODEL_NAME` unset, the model is `deepseek/deepseek-v4.1-flash` with low reasoning effort. With it set, that model is used
+- [x] After reseeding, `uv run -m agent CLM-1001` decides the claim on the real model, and its steps show sections of both documents. This also confirms that the model handles several tool calls in a row through `langchain-openai`, which doesn't send its earlier reasoning back
+- [x] `docs/TECH_STACK.md` gives the new default model
+- [x] `npm run check` passes
 
 ## Phase 4: The agent that runs the queue
 

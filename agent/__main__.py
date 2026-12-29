@@ -1,27 +1,17 @@
 """Work the claims queue: uv run -m agent, or uv run -m agent CLM-1001 for one claim."""
 
 import argparse
+import sys
 import uuid
 
-from agent import main
+from agent import claim, runs
+from agent.api import fetch
 
 
 def waiting_claims() -> list[str]:
     """Return the ids of the waiting claims, in queue order."""
-    with main.backend() as client:
-        claims = client.get("/api/claims").raise_for_status().json()
-    return [claim["claim_id"] for claim in claims if claim["status"] == "waiting"]
-
-
-def work(claim_id: str) -> str:
-    """Work one claim and return a line that says where it ended up."""
-    main.run(claim_id, uuid.uuid4().hex)
-    with main.backend() as client:
-        claim = client.get(f"/api/claims/{claim_id}").raise_for_status().json()
-    payout = "-" if claim["payout"] is None else f"${claim['payout']:,.2f}"
-    decision = claim["decision"] or "no decision"
-    status = claim["status"].replace("_", " ")
-    return f"{claim_id}  {decision}  {payout}  {status}"
+    claims = fetch("GET", "/api/claims")
+    return [c["claim_id"] for c in claims if c["status"] == "waiting"]
 
 
 def cli(argv: list[str] | None = None) -> None:
@@ -31,8 +21,12 @@ def cli(argv: list[str] | None = None) -> None:
     )
     parser.add_argument("claim_id", nargs="?", help="work only this claim")
     args = parser.parse_args(argv)
-    for claim_id in [args.claim_id] if args.claim_id else waiting_claims():
-        print(work(claim_id), flush=True)
+    if args.claim_id:
+        if not runs.work_one(args.claim_id):
+            sys.exit(1)
+        return
+    for claim_id in waiting_claims():
+        print(claim.work(claim_id, uuid.uuid4().hex).line, flush=True)
 
 
 if __name__ == "__main__":
