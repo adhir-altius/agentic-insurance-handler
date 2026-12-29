@@ -84,18 +84,18 @@ A to-do has its text and a status: `to_do`, `in_progress`, `done` or `left_for_h
 
 **Why first:** as in the pilot, the rules are in place and tested before any model relies on them.
 
-- [ ] Starting a run with a cap of 5 returns it as `running` with an empty list, and `GET /api/runs/current` returns the same run. With no runs, it returns null
-- [ ] A saved to-do list comes back in order with all four statuses, and saving again replaces it
-- [ ] Finishing a run stores its status and summary
-- [ ] Starting a second run marks the unfinished first one `stopped` and returns its in-progress claim to `waiting`, without counting a failure
-- [ ] Failing CLM-1001 once returns it to `waiting` with a `problem` step giving the reason. Failing it again makes it `left_for_handler`, and starting it then returns `409`
-- [ ] Failing a claim that isn't in progress returns `409`, so a decided claim can't go back in the queue
-- [ ] Starting a claim that's already in progress returns `409`, and a second attempt keeps the first attempt's steps
-- [ ] In a test with two payments sent at once, one succeeds, the other returns `409` and one payment is recorded. The same holds for two decisions
-- [ ] Approving a claim for $0.00 returns `409`
-- [ ] The test of the API rules (an `operation_id`, a one-line docstring, no optional inputs) passes with the new operations
-- [ ] After `npm run seed`, the start, fail, start, fail sequence with `curl` gives the same responses
-- [ ] `npm run check` passes
+- [x] Starting a run with a cap of 5 returns it as `running` with an empty list, and `GET /api/runs/current` returns the same run. With no runs, it returns null
+- [x] A saved to-do list comes back in order with all four statuses, and saving again replaces it
+- [x] Finishing a run stores its status and summary
+- [x] Starting a second run marks the unfinished first one `stopped` and returns its in-progress claim to `waiting`, without counting a failure
+- [x] Failing CLM-1001 once returns it to `waiting` with a `problem` step giving the reason. Failing it again makes it `left_for_handler`, and starting it then returns `409`
+- [x] Failing a claim that isn't in progress returns `409`, so a decided claim can't go back in the queue
+- [x] Starting a claim that's already in progress returns `409`, and a second attempt keeps the first attempt's steps
+- [x] In a test with two payments sent at once, one succeeds, the other returns `409` and one payment is recorded. The same holds for two decisions
+- [x] Approving a claim for $0.00 returns `409`
+- [x] The test of the API rules (an `operation_id`, a one-line docstring, no optional inputs) passes with the new operations
+- [x] After `npm run seed`, the start, fail, start, fail sequence with `curl` gives the same responses
+- [x] `npm run check` passes
 
 ## Phase 2: The claims manual, looked up by section
 

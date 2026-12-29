@@ -4,16 +4,16 @@ import json
 import sqlite3
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from datetime import UTC, datetime
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 
-from backend import db, seed
+from backend import db, runs, seed
 from backend.models import (
     Claim,
     ClaimSummary,
     CustomerHistory,
+    Failure,
     Handler,
     NewDecision,
     NewStep,
@@ -29,6 +29,7 @@ LABELS = {
     "waiting": "waiting",
     "in_progress": "in progress",
     "waiting_for_sign_off": "waiting for sign-off",
+    "left_for_handler": "left for a handler",
     "decided": "decided",
 }
 
@@ -40,7 +41,10 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
 
 
+MAX_FAILURES = 2
+
 app = FastAPI(title="Agentic Insurance Handler", lifespan=lifespan)
+app.include_router(runs.router)
 
 
 FIND = {
@@ -69,10 +73,6 @@ def money(amount: float) -> str:
     return f"${amount:,.2f}"
 
 
-def now() -> str:
-    return datetime.now(UTC).isoformat(timespec="seconds")
-
-
 def refuse(claim: sqlite3.Row, action: str) -> HTTPException:
     """A 409 saying the claim's status rules out the action."""
     status = LABELS[claim["status"]]
@@ -99,7 +99,7 @@ def payment_refusal(claim: sqlite3.Row, amount: float) -> str | None:
 def pay(connection: sqlite3.Connection, claim_id: str, amount: float) -> None:
     connection.execute(
         "UPDATE claims SET paid_amount = ?, paid_at = ? WHERE claim_id = ?",
-        (amount, now(), claim_id),
+        (amount, db.now(), claim_id),
     )
 
 
@@ -163,15 +163,31 @@ def get_instructions() -> Text:
 
 @app.post("/api/claims/{claim_id}/start", operation_id="start_claim")
 def start_claim(claim_id: str) -> Claim:
-    """Start work on a waiting claim, clearing the steps of any earlier attempt."""
-    with db.connect() as connection:
+    """Start work on a waiting claim."""
+    with db.write() as connection:
         claim = find(connection, "claims", claim_id)
-        if claim["status"] not in ("waiting", "in_progress"):
+        if claim["status"] != "waiting":
             raise refuse(claim, "it can't be started")
         connection.execute(
             "UPDATE claims SET status = 'in_progress' WHERE claim_id = ?", (claim_id,)
         )
-        connection.execute("DELETE FROM steps WHERE claim_id = ?", (claim_id,))
+    return get_claim(claim_id)
+
+
+@app.post("/api/claims/{claim_id}/fail", operation_id="fail_claim")
+def fail_claim(claim_id: str, failure: Failure) -> Claim:
+    """Requeue a claim the agent couldn't finish, or leave it for a handler."""
+    with db.write() as connection:
+        claim = find(connection, "claims", claim_id)
+        if claim["status"] != "in_progress":
+            raise refuse(claim, "it can't be marked as failed")
+        failures = claim["failures"] + 1
+        status = "left_for_handler" if failures >= MAX_FAILURES else "waiting"
+        connection.execute(
+            "UPDATE claims SET status = ?, failures = ? WHERE claim_id = ?",
+            (status, failures, claim_id),
+        )
+        db.add_step(connection, claim_id, "problem", failure.reason)
     return get_claim(claim_id)
 
 
@@ -189,25 +205,25 @@ def list_steps(claim_id: str) -> list[Step]:
 @app.post("/api/claims/{claim_id}/steps", operation_id="add_step")
 def add_step(claim_id: str, step: NewStep) -> Step:
     """Add a step to the record of the agent's work on a claim."""
-    with db.connect() as connection:
+    with db.write() as connection:
         find(connection, "claims", claim_id)
-        row = connection.execute(
-            "INSERT INTO steps (claim_id, kind, content, created_at) "
-            "VALUES (?, ?, ?, ?) RETURNING *",
-            (claim_id, step.kind, step.content, now()),
-        ).fetchone()
+        row = db.add_step(connection, claim_id, step.kind, step.content)
         return Step.model_validate(dict(row))
 
 
 @app.post("/api/claims/{claim_id}/decision", operation_id="record_decision")
 def record_decision(claim_id: str, decision: NewDecision) -> Claim:
     """Record the decision on a claim in progress: approve, decline or refer."""
-    with db.connect() as connection:
+    with db.write() as connection:
         claim = find(connection, "claims", claim_id)
         if claim["status"] != "in_progress":
             raise refuse(claim, "a decision can't be recorded")
         if decision.decision != "approve" and decision.payout != 0:
             raise HTTPException(409, "A decline or a referral has a payout of $0.00.")
+        if decision.decision == "approve" and decision.payout == 0:
+            raise HTTPException(
+                409, "An approval has a payout; decline a claim with nothing to pay."
+            )
         over_limit = decision.decision == "approve" and decision.payout > payout_limit()
         connection.execute(
             "UPDATE claims SET status = ?, decision = ?, payout = ?, reason = ?, "
@@ -227,7 +243,7 @@ def record_decision(claim_id: str, decision: NewDecision) -> Claim:
 @app.post("/api/claims/{claim_id}/payment", operation_id="pay_claim")
 def pay_claim(claim_id: str, payment: Payment) -> Claim:
     """Pay an approved claim its payout; a payout over the limit needs a sign-off."""
-    with db.connect() as connection:
+    with db.write() as connection:
         claim = find(connection, "claims", claim_id)
         refusal = payment_refusal(claim, payment.amount)
         if refusal:
@@ -239,7 +255,7 @@ def pay_claim(claim_id: str, payment: Payment) -> Claim:
 @app.post("/api/claims/{claim_id}/sign-off", operation_id="sign_off_claim")
 def sign_off_claim(claim_id: str, sign_off: SignOff) -> Claim:
     """Sign off a payout over the limit as a handler, which releases the payment."""
-    with db.connect() as connection:
+    with db.write() as connection:
         claim = find(connection, "claims", claim_id)
         handler = Handler.model_validate(
             db.unpack(find(connection, "handlers", sign_off.handler_id))
@@ -251,7 +267,7 @@ def sign_off_claim(claim_id: str, sign_off: SignOff) -> Claim:
         connection.execute(
             "UPDATE claims SET status = 'decided', signed_off_by = ?, "
             "signed_off_at = ? WHERE claim_id = ?",
-            (handler.handler_id, now(), claim_id),
+            (handler.handler_id, db.now(), claim_id),
         )
         pay(connection, claim_id, claim["payout"])
     return get_claim(claim_id)

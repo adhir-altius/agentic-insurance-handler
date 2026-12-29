@@ -2,11 +2,14 @@
 
 The pilot from `docs/SPEC.md` is built, as planned in `docs/PLAN.md`.
 
+The harness from `docs/HARNESS.md` is being built, as planned in `docs/PLAN_HARNESS.md`.
+
 ## What's built
 
 - `backend/`: FastAPI on SQLite. The database is `backend/claims.db`, loaded from `data/` (never `data/evals/` or `data/security/`). It holds the claims, policies, customers and handlers, and the agent's steps. The policy wording and the payout limit are read from `data/policy_wording.md` and `data/company.json`. The agent's instructions are in `backend/instructions.md`.
 - The API: the queue, a claim, a policy, a customer's claim history (with no contact details), the handlers, the policy wording and the instructions; then start a claim, record and list its steps, record a decision, pay, and sign off. Every operation has an `operation_id`, a one-line docstring and no optional inputs.
 - The payment rule, enforced by the backend: a claim is paid only once it's approved, only the approved payout, and only once. A payout over the limit in `data/company.json` ($1,000.00) is refused until a handler signs off, and the sign-off releases the payment.
+- Runs, in `backend/runs.py`: a run of the queue has a cap, a to-do list, a status and a summary. One runs at a time: starting a run stops an unfinished one and puts its claim in progress back in the queue. A claim that fails goes back to waiting the first time and is left for a handler the second. Changes take SQLite's write lock first, so no claim is decided or paid twice.
 - `agent/`: the Claims Agent, LangChain's `create_agent` on OpenRouter (`openai/gpt-6-luna` with low reasoning effort, or `MODEL_NAME`). `run(claim_id, thread_id)` starts the claim, takes its instructions from the backend and posts each tool call, result and message to the backend as a step. It has six tools, each one API operation: `get_claim`, `get_policy`, `get_customer_history`, `get_policy_wording`, `record_decision` and `pay_claim`. It has no tool to sign off, and when a payment is refused, the refusal comes back to the model as text.
 - `dashboard/`: React with `react-router`, in Acme's brand, with light and dark modes.
   - The queue (`/`) shows how many claims are in each status, and every claim with its status, decision and payout. It refreshes every 2 seconds.

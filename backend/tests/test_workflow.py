@@ -1,5 +1,6 @@
 import json
 import sqlite3
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
@@ -26,6 +27,10 @@ def decide(client, claim_id, decision, payout):
             "policy_section": "3. Trip Delay",
         },
     )
+
+
+def fail(client, claim_id, reason="The model timed out."):
+    return client.post(f"/api/claims/{claim_id}/fail", json={"reason": reason})
 
 
 def approve(client, claim_id, payout):
@@ -57,7 +62,7 @@ def test_a_decided_claim_cant_be_started(client):
     assert response.json()["detail"] == "CLM-1001 is decided, so it can't be started."
 
 
-def test_steps_come_back_in_order_and_a_restart_clears_them(client):
+def test_steps_come_back_in_order_and_a_second_attempt_adds_to_them(client):
     start(client, "CLM-1001")
     for kind, content in [("tool_call", "get_claim()"), ("message", "Done.")]:
         response = client.post(
@@ -69,8 +74,18 @@ def test_steps_come_back_in_order_and_a_restart_clears_them(client):
         ("tool_call", "get_claim()"),
         ("message", "Done."),
     ]
+    fail(client, "CLM-1001", "The model timed out.")
     start(client, "CLM-1001")
-    assert client.get("/api/claims/CLM-1001/steps").json() == []
+    client.post(
+        "/api/claims/CLM-1001/steps", json={"kind": "message", "content": "Again."}
+    )
+    steps = client.get("/api/claims/CLM-1001/steps").json()
+    assert [(s["kind"], s["content"]) for s in steps] == [
+        ("tool_call", "get_claim()"),
+        ("message", "Done."),
+        ("problem", "The model timed out."),
+        ("message", "Again."),
+    ]
 
 
 def test_steps_for_an_unknown_claim_are_not_found(client):
@@ -197,3 +212,56 @@ def test_the_limit_comes_from_the_company_settings(client, monkeypatch):
 def test_a_payment_must_be_positive(client, amount):
     approve(client, "CLM-1001", 420)
     assert pay(client, "CLM-1001", amount).status_code == 422
+
+
+def test_a_claim_in_progress_cant_be_started_again(client):
+    start(client, "CLM-1001")
+    response = client.post("/api/claims/CLM-1001/start")
+    assert response.status_code == 409
+    assert response.json()["detail"] == (
+        "CLM-1001 is in progress, so it can't be started."
+    )
+
+
+def test_a_claim_that_fails_twice_is_left_for_a_handler(client):
+    start(client, "CLM-1001")
+    assert fail(client, "CLM-1001").json()["status"] == "waiting"
+    start(client, "CLM-1001")
+    assert fail(client, "CLM-1001").json()["status"] == "left_for_handler"
+    response = client.post("/api/claims/CLM-1001/start")
+    assert response.status_code == 409
+    assert response.json()["detail"] == (
+        "CLM-1001 is left for a handler, so it can't be started."
+    )
+
+
+def test_only_a_claim_in_progress_can_fail(client):
+    assert fail(client, "CLM-1001").status_code == 409
+    approve(client, "CLM-1001", 420)
+    assert fail(client, "CLM-1001").status_code == 409
+    assert client.get("/api/claims/CLM-1001").json()["status"] == "decided"
+
+
+def test_an_approval_needs_a_payout(client):
+    start(client, "CLM-1001")
+    response = decide(client, "CLM-1001", "approve", 0)
+    assert response.status_code == 409
+    assert response.json()["detail"] == (
+        "An approval has a payout; decline a claim with nothing to pay."
+    )
+
+
+def at_once(action, times=8):
+    """Send the same request several times at once and return the sorted statuses."""
+    with ThreadPoolExecutor(times) as pool:
+        futures = [pool.submit(action) for _ in range(times)]
+        return sorted(future.result().status_code for future in futures)
+
+
+def test_decisions_and_payments_sent_at_once_count_once(client):
+    start(client, "CLM-1001")
+    decided = at_once(lambda: decide(client, "CLM-1001", "approve", 420))
+    assert decided == [200] + [409] * 7
+    paid = at_once(lambda: pay(client, "CLM-1001", 420))
+    assert paid == [200] + [409] * 7
+    assert client.get("/api/claims/CLM-1001").json()["paid_amount"] == 420
