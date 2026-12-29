@@ -131,6 +131,24 @@ it("says an approved claim the agent didn't pay is not paid", async () => {
   expect(await decision.findByText("Not paid")).toBeDefined();
 });
 
+it("shows a claim left for a handler, with the problems", async () => {
+  const problem: Step = {
+    step_id: 5,
+    kind: "problem",
+    content: "The model timed out.",
+    created_at: "2026-12-24T10:00:03+00:00",
+  };
+  stubApi(routes({ ...CLAIM, status: "left_for_handler" }, [problem]));
+  renderClaim();
+  expect(await screen.findByText("Left for a handler")).toBeDefined();
+  expect(
+    panel("Decision").getByText(/couldn't finish this claim in two attempts/),
+  ).toBeDefined();
+  const work = panel("The agent's work");
+  expect(await work.findByText("Problem")).toBeDefined();
+  expect(work.getByText("The model timed out.").tagName).toBe("P");
+});
+
 it("says when the agent is working on the claim", async () => {
   stubApi(routes({ ...CLAIM, status: "in_progress" }, STEPS.slice(0, 1)));
   renderClaim();

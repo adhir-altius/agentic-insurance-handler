@@ -88,3 +88,24 @@ test("steps appear while the page is open", async ({ page, request }) => {
   });
   await expect(page.getByText('get_claim(claim_id="CLM-1002")')).toBeVisible();
 });
+
+test("a claim that fails twice is left for a handler", async ({
+  page,
+  request,
+}) => {
+  for (const reason of ["The model timed out.", "No decision was recorded."]) {
+    await request.post("/api/claims/CLM-1006/start");
+    await request.post("/api/claims/CLM-1006/fail", { data: { reason } });
+  }
+  await page.goto("/");
+  const row = page.getByRole("row", { name: /CLM-1006/ });
+  await expect(row.getByText("Left for a handler")).toBeVisible();
+  await row.getByRole("link").click();
+  await expect(page.locator(".claim-title")).toContainText(
+    "Left for a handler",
+  );
+  const work = page.getByRole("region", { name: "The agent's work" });
+  await expect(work.getByText("Problem", { exact: true })).toHaveCount(2);
+  await expect(work.getByText("The model timed out.")).toBeVisible();
+  await expect(work.getByText("No decision was recorded.")).toBeVisible();
+});

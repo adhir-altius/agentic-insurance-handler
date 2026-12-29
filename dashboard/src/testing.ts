@@ -5,6 +5,7 @@ import type {
   CustomerHistory,
   Handler,
   Policy,
+  Run,
   Step,
 } from "./api";
 
@@ -46,7 +47,23 @@ export const SUMMARIES: ClaimSummary[] = [
   summary("CLM-1003", "in_progress"),
   summary("CLM-1004", "waiting"),
   summary("CLM-1005", "decided", "decline", 0),
+  summary("CLM-1006", "left_for_handler"),
 ];
+
+export const RUN: Run = {
+  run_id: 1,
+  cap: 3,
+  status: "running",
+  todos: [
+    { content: "Work CLM-1001", status: "done" },
+    { content: "Work CLM-1002", status: "left_for_handler" },
+    { content: "Work CLM-1003", status: "in_progress" },
+    { content: "Check for missed claims", status: "to_do" },
+  ],
+  summary: null,
+  started_at: "2026-12-24T10:00:00+00:00",
+  finished_at: null,
+};
 
 export const CLAIM: Claim = {
   ...summary("CLM-1001", "waiting"),

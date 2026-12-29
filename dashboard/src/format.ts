@@ -4,6 +4,7 @@ export const STATUS_LABELS: Record<Status, string> = {
   waiting: "Waiting",
   in_progress: "In progress",
   waiting_for_sign_off: "Waiting for sign-off",
+  left_for_handler: "Left for a handler",
   decided: "Decided",
 };
 

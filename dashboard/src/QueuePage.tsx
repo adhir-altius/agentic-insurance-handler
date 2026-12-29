@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import type { ClaimSummary } from "./api";
 import { DecisionBadge, StatusBadge } from "./Badges";
+import { RunPanel } from "./RunPanel";
 import { STATUSES, day, money, words } from "./format";
 import { useApi } from "./useApi";
 
@@ -24,6 +25,7 @@ export function QueuePage() {
   return (
     <>
       <h1>Claims queue</h1>
+      <RunPanel />
       <ul className="counts" aria-label="Claims by status">
         {STATUSES.map((status) => (
           <li key={status} className="panel count">

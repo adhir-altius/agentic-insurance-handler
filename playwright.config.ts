@@ -9,6 +9,11 @@ const database = join(tmpdir(), "claims-e2e.db");
 export default defineConfig({
   testDir: "e2e",
   outputDir: "e2e/test-results",
+  // Starting a run requeues the claims in progress, so its test goes last.
+  projects: [
+    { name: "claims", testIgnore: "run.spec.ts" },
+    { name: "runs", testMatch: "run.spec.ts", dependencies: ["claims"] },
+  ],
   reporter: "list",
   use: { baseURL: "http://localhost:5174" },
   webServer: [

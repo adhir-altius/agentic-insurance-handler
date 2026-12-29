@@ -26,6 +26,7 @@ it("lists the statuses in the order the queue shows them", () => {
     "waiting",
     "in_progress",
     "waiting_for_sign_off",
+    "left_for_handler",
     "decided",
   ]);
 });

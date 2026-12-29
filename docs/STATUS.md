@@ -15,10 +15,10 @@ The harness from `docs/HARNESS.md` is being built, as planned in `docs/PLAN_HARN
   - A helper (`agent/claim.py`) works one claim from a clean start. It takes its instructions from the backend, and each tool call, result and message is posted to the backend as a step. It has seven tools, each one API operation: `get_claim`, `get_policy`, `get_customer_history`, `list_sections`, `read_section`, `record_decision` and `pay_claim`. It has no tool to sign off, and a refusal comes back to the model as text.
   - Failed model and tool calls are retried with a growing delay (`agent/model.py`). A helper that still fails, makes more than 40 model calls or stops without a decision is reported to the backend as a failure. If it fails between an approval and its payment, the payment is made for it.
 - `dashboard/`: React with `react-router`, in Acme's brand, with light and dark modes.
-  - The queue (`/`) shows how many claims are in each status, and every claim with its status, decision and payout. It refreshes every 2 seconds.
-  - A claim (`/claims/CLM-1001`) shows the claim in full (story, items and documents), the policy, the customer's earlier claims, and the decision with its reason, policy section and payment. It also shows the agent's steps as they arrive, refreshing every second. A claim waiting for sign-off has a control to pick a handler and "Sign off and pay".
+  - The queue (`/`) shows the latest run: its status, its cap, the agent's to-do list and its summary. Below that, it shows how many claims are in each status, and every claim with its status, decision and payout. It refreshes every 2 seconds.
+  - A claim (`/claims/CLM-1001`) shows the claim in full (story, items and documents), the policy, the customer's earlier claims, and the decision with its reason, policy section and payment. It also shows the agent's steps as they arrive, refreshing every second, with each section it read by name and any problem that ended an attempt. A claim waiting for sign-off has a control to pick a handler and "Sign off and pay".
   - The instructions page (`/instructions`) shows both sets of instructions, read only.
-- `e2e/`: Playwright tests of the queue, the instructions and the claim page, including a sign-off. They run on their own servers (the backend on port 8001, the dashboard on port 5174) with a fresh database in the system's temp folder, so they never touch the database behind `npm run dev`.
+- `e2e/`: Playwright tests of the queue, the instructions, the claim page, including a sign-off, and a run's to-do list. They run on their own servers (the backend on port 8001, the dashboard on port 5174) with a fresh database in the system's temp folder, so they never touch the database behind `npm run dev`.
 
 ## How to run it
 

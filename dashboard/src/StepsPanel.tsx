@@ -5,6 +5,7 @@ const KIND_LABELS: Record<StepKind, string> = {
   tool_call: "Tool call",
   tool_result: "Result",
   message: "Message",
+  problem: "Problem",
 };
 
 const LONG = 300;
@@ -16,7 +17,9 @@ function firstLine(content: string): string {
 }
 
 function StepContent({ step }: Readonly<{ step: Step }>) {
-  if (step.kind === "message") return <p>{step.content}</p>;
+  if (step.kind === "message" || step.kind === "problem") {
+    return <p>{step.content}</p>;
+  }
   if (step.kind === "tool_call" || step.content.length <= LONG) {
     return <pre>{step.content}</pre>;
   }

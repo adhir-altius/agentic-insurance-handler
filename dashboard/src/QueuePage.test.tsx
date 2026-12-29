@@ -32,13 +32,20 @@ it("shows how many claims are in each status", async () => {
     within(counts)
       .getAllByRole("listitem")
       .map((item) => item.textContent),
-  ).toEqual(["1Waiting", "1In progress", "1Waiting for sign-off", "2Decided"]);
+  ).toEqual([
+    "1Waiting",
+    "1In progress",
+    "1Waiting for sign-off",
+    "1Left for a handler",
+    "2Decided",
+  ]);
 });
 
 it("lists each claim with its status, decision and payout", async () => {
   stubApi({ "GET /api/claims": SUMMARIES });
   renderQueue();
-  expect(await screen.findAllByRole("row")).toHaveLength(6);
+  expect(await screen.findAllByRole("row")).toHaveLength(7);
+  expect(row("CLM-1006").getByText("Left for a handler")).toBeDefined();
   expect(row("CLM-1001").getByText("$420.00")).toBeDefined();
   expect(row("CLM-1002").getByText("Waiting for sign-off")).toBeDefined();
   expect(row("CLM-1002").getByText("$1,150.00")).toBeDefined();

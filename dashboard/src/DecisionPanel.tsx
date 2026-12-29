@@ -102,6 +102,13 @@ export function DecisionPanel(props: Readonly<Props>) {
     );
   } else if (claim.status === "in_progress") {
     body = <p className="muted">The agent is working on this claim.</p>;
+  } else if (claim.status === "left_for_handler") {
+    body = (
+      <p>
+        No decision. The agent couldn't finish this claim in two attempts, so
+        it's left for a handler.
+      </p>
+    );
   } else {
     body = <p className="muted">No decision yet.</p>;
   }

@@ -134,28 +134,91 @@ nav a.active {
 }
 
 .status-decided,
+.todo-done,
+.run-finished,
 .decision-approve {
   background: var(--sea-green);
 }
 
 .status-in_progress,
+.todo-in_progress,
+.run-running,
 .decision-refer {
   background: var(--marigold);
 }
 
 .status-waiting_for_sign_off,
+.run-stopped,
 .decision-decline {
   background: var(--coral);
 }
 
-.status-waiting {
+.status-waiting,
+.todo-to_do {
   background: var(--cerulean);
   color: #ffffff;
 }
 
+.status-left_for_handler,
+.todo-left_for_handler,
+.run-failed,
+.step-problem .step-kind {
+  background: var(--raspberry);
+  color: #ffffff;
+}
+
+.run {
+  margin-bottom: 1.5rem;
+}
+
+.run-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+
+.run-title h2 {
+  margin: 0;
+}
+
+.run-progress {
+  margin-left: auto;
+}
+
+.todos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 32rem), 1fr));
+  gap: 0.4rem 1rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.todo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 10px;
+  background: var(--stripe);
+}
+
+.todo-text-done {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.run-summary {
+  margin: 1rem 0 0;
+  max-width: 85ch;
+  white-space: pre-wrap;
+}
+
 .counts {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 1rem;
   margin: 0 0 1.5rem;
   padding: 0;
@@ -386,6 +449,11 @@ button:disabled {
 .step-kind {
   font-weight: 600;
   color: var(--muted);
+}
+
+.step-problem .step-kind {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
 }
 
 .step p {

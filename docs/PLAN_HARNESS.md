@@ -154,11 +154,11 @@ A to-do has its text and a status: `to_do`, `in_progress`, `done` or `left_for_h
 
 **Why here:** the runs now produce real lists and failures to show.
 
-- [ ] Vitest tests cover the four to-do statuses, a running, finished, failed and stopped run, no run yet, a claim left for a handler, a problem step and both sets of instructions
-- [ ] A Playwright test starts a run through the API and saves its list twice while the page is open. The items appear and are then ticked off without a reload, and the summary shows when the run finishes
-- [ ] A Playwright test fails a claim twice, and the queue and the claim page show "Left for a handler" with both problems
-- [ ] In the browser, through the Playwright MCP server, the panel follows `docs/BRAND.md` in light and dark modes, and a list of 25 items is easy to read
-- [ ] `npm run check` passes
+- [x] Vitest tests cover the four to-do statuses, a running, finished, failed and stopped run, no run yet, a claim left for a handler, a problem step and both sets of instructions
+- [x] A Playwright test starts a run through the API and saves its list twice while the page is open. The items appear and are then ticked off without a reload, and the summary shows when the run finishes
+- [x] A Playwright test fails a claim twice, and the queue and the claim page show "Left for a handler" with both problems
+- [x] In the browser, through the Playwright MCP server, the panel follows `docs/BRAND.md` in light and dark modes, and a list of 25 items is easy to read
+- [x] `npm run check` passes
 
 ## Phase 6: A live run on five claims
 
